@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="tr" data-lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeslaMate Kurulum Rehberi · Readout</title>
+<meta name="description" content="TeslaMate'i adım adım kurun ve Readout'a bağlayın. Step-by-step TeslaMate setup guide for Readout.">
+<meta name="theme-color" content="#000000">
+<style>
+  :root {
+    --bg: #000; --panel: rgba(255,255,255,.045); --panel2: rgba(255,255,255,.018);
+    --stroke: rgba(255,255,255,.08); --text: #F4F7FB; --dim: rgba(255,255,255,.62); --faint: rgba(255,255,255,.38);
+    --accent: #3E8BFF; --cool: #8DB8FF; --ok: #2EE59D; --warn: #FFB547; --danger: #FF5A5F;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% 0%, rgba(141,184,255,.10), transparent 70%),
+      linear-gradient(to bottom, transparent 60%, #0B1018);
+    background-attachment: fixed;
+  }
+  html[data-lang="tr"] [lang="en"], html[data-lang="en"] [lang="tr"] { display: none !important; }
+  a { color: var(--cool); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 22px; }
+
+  header.top { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px); background: rgba(0,0,0,.6); border-bottom: 1px solid var(--stroke); }
+  header.top .wrap { display: flex; align-items: center; gap: 14px; height: 60px; }
+  .brand { font-weight: 600; letter-spacing: .28em; font-size: 14px; }
+  .brand span { color: var(--cool); }
+  .spacer { flex: 1; }
+  .langs { display: flex; gap: 4px; background: var(--panel); border: 1px solid var(--stroke); border-radius: 99px; padding: 3px; }
+  .langs button { all: unset; cursor: pointer; padding: 5px 13px; border-radius: 99px; font-size: 13px; font-weight: 600; color: var(--dim); }
+  .langs button[aria-pressed="true"] { background: rgba(255,255,255,.12); color: var(--text); }
+
+  .hero { padding: 64px 0 28px; text-align: center; }
+  .eyebrow { color: var(--cool); opacity: .8; font-size: 12px; letter-spacing: .24em; font-weight: 500; text-transform: uppercase; }
+  h1 { font-weight: 300; font-size: clamp(30px, 5vw, 44px); line-height: 1.2; margin: 14px 0 16px; }
+  .lead { color: var(--dim); font-size: 18px; max-width: 640px; margin: 0 auto; }
+
+  .flow { display: flex; width: 100%; justify-content: center; align-items: flex-start; gap: 0; margin: 40px auto 8px; max-width: 560px; }
+  .node { width: 25%; text-align: center; font-size: 12px; color: var(--dim); position: relative; }
+  .node .dot { width: 52px; height: 52px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center;
+    background: linear-gradient(#111A2A, #0A0F18); border: 1px solid rgba(141,184,255,.35); font-size: 22px; }
+  .node.key .dot { background: linear-gradient(rgba(62,139,255,.3), rgba(62,139,255,.1)); border-color: rgba(62,139,255,.75);
+    box-shadow: 0 0 30px rgba(62,139,255,.35); }
+  .node.key { color: var(--text); font-weight: 500; }
+  .node:not(:last-child)::after { content: ""; position: absolute; top: 26px; left: calc(50% + 32px); right: calc(-50% + 32px);
+    height: 1px; background: linear-gradient(90deg, rgba(141,184,255,.1), rgba(141,184,255,.5), rgba(141,184,255,.1)); }
+
+  nav.toc { margin: 36px 0 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 10px; }
+  nav.toc a { display: block; text-decoration: none; color: var(--text); padding: 12px 14px; border-radius: 14px;
+    background: linear-gradient(var(--panel), var(--panel2)); border: 1px solid var(--stroke); font-size: 14px; }
+  nav.toc a b { color: var(--cool); font-weight: 600; margin-right: 8px; }
+
+  section { padding: 44px 0 8px; scroll-margin-top: 70px; }
+  h2 { font-weight: 400; font-size: 26px; margin: 0 0 6px; display: flex; align-items: center; gap: 12px; }
+  h2 .n { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 600; flex: none;
+    background: linear-gradient(rgba(62,139,255,.28), rgba(62,139,255,.08)); border: 1px solid rgba(62,139,255,.55); }
+  h3 { font-weight: 500; font-size: 17px; margin: 26px 0 6px; }
+  p, li { color: var(--dim); }
+  strong { color: var(--text); font-weight: 600; }
+  ol, ul { padding-left: 22px; }
+  li { margin: 6px 0; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; margin-top: 18px; }
+  .card { padding: 18px; border-radius: 18px; background: linear-gradient(var(--panel), var(--panel2)); border: 1px solid var(--stroke); }
+  .card h4 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+  .card .tag { display: inline-block; font-size: 11px; letter-spacing: .08em; font-weight: 600; padding: 2px 9px; border-radius: 99px; margin-bottom: 8px; }
+  .tag.rec { background: rgba(46,229,157,.14); color: var(--ok); }
+  .tag.adv { background: rgba(255,181,71,.14); color: var(--warn); }
+  .card p { margin: 6px 0 0; font-size: 14px; }
+  .card ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
+
+  .note { margin: 18px 0; padding: 14px 16px; border-radius: 14px; font-size: 15px; border: 1px solid; }
+  .note.tip { background: rgba(62,139,255,.08); border-color: rgba(62,139,255,.3); }
+  .note.warn { background: rgba(255,181,71,.07); border-color: rgba(255,181,71,.32); }
+  .note p { margin: 0; }
+
+  pre { position: relative; margin: 12px 0; padding: 46px 16px 16px; border-radius: 14px; overflow-x: auto;
+    background: #0A0E16; border: 1px solid var(--stroke); font: 13px/1.55 var(--mono); color: #D6E2F5; }
+  code { font-family: var(--mono); font-size: .92em; background: rgba(255,255,255,.07); padding: 1px 6px; border-radius: 6px; color: var(--text); }
+  pre code { background: none; padding: 0; color: inherit; }
+  .copy { position: absolute; top: 10px; right: 10px; all: unset; position: absolute; top: 10px; right: 10px; cursor: pointer;
+    font: 600 12px system-ui, sans-serif; color: var(--dim); padding: 5px 11px; border-radius: 99px; background: rgba(255,255,255,.08); border: 1px solid var(--stroke); }
+  .copy:hover { color: var(--text); }
+  .c { color: #6F86A8; }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--stroke); vertical-align: top; }
+  th { color: var(--faint); font-weight: 500; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+  td { color: var(--dim); }
+  td:first-child { color: var(--text); }
+  .scroll { overflow-x: auto; }
+
+  details { margin: 10px 0; border-radius: 14px; background: linear-gradient(var(--panel), var(--panel2)); border: 1px solid var(--stroke); }
+  summary { cursor: pointer; padding: 14px 16px; font-weight: 500; color: var(--text); }
+  details > div { padding: 0 16px 14px; }
+  details p { margin: 4px 0 8px; }
+
+  footer { margin-top: 64px; padding: 28px 0 48px; border-top: 1px solid var(--stroke); font-size: 13px; color: var(--faint); }
+  footer p { color: var(--faint); margin: 6px 0; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">READ<span>OUT</span></div>
+    <div class="spacer"></div>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" data-set-lang="tr" aria-pressed="true">TR</button>
+      <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow" lang="tr">TeslaMate kurulum rehberi</div>
+    <div class="eyebrow" lang="en">TeslaMate setup guide</div>
+    <h1 lang="tr">TeslaMate'i kurun,<br>Readout'a bağlayın</h1>
+    <h1 lang="en">Set up TeslaMate,<br>connect it to Readout</h1>
+    <p class="lead" lang="tr">Readout, aracınızın verilerini kendi TeslaMate sunucunuzdan okur. Bu rehber, hiç sunucu kurmamış olsanız bile TeslaMate'i yaklaşık 30 dakikada çalıştırmanız için hazırlandı.</p>
+    <p class="lead" lang="en">Readout reads your car's data from your own TeslaMate server. This guide gets TeslaMate running in about 30 minutes, even if you have never set up a server before.</p>
+
+    <div class="flow" aria-hidden="true">
+      <div class="node"><div class="dot">🚗</div><span lang="tr">Aracınız</span><span lang="en">Your car</span></div>
+      <div class="node"><div class="dot">☁️</div><span lang="tr">Tesla bulutu</span><span lang="en">Tesla cloud</span></div>
+      <div class="node key"><div class="dot">🖥️</div><span lang="tr">TeslaMate sunucunuz</span><span lang="en">Your TeslaMate</span></div>
+      <div class="node"><div class="dot">📱</div>Readout</div>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <a href="#what"><b>1</b><span lang="tr">TeslaMate nedir?</span><span lang="en">What is TeslaMate?</span></a>
+    <a href="#where"><b>2</b><span lang="tr">Nereye kurulur?</span><span lang="en">Where to run it</span></a>
+    <a href="#install"><b>3</b><span lang="tr">Docker ile kurulum</span><span lang="en">Install with Docker</span></a>
+    <a href="#tesla"><b>4</b><span lang="tr">Tesla hesabını bağlama</span><span lang="en">Connect your Tesla</span></a>
+    <a href="#remote"><b>5</b><span lang="tr">Dışarıdan erişim</span><span lang="en">Access from outside</span></a>
+    <a href="#readout"><b>6</b><span lang="tr">Readout'a bağlanma</span><span lang="en">Connect Readout</span></a>
+    <a href="#faq"><b>7</b><span lang="tr">Sorun giderme</span><span lang="en">Troubleshooting</span></a>
+  </nav>
+
+  <!-- 1 -->
+  <section id="what">
+    <h2><span class="n">1</span><span lang="tr">TeslaMate nedir?</span><span lang="en">What is TeslaMate?</span></h2>
+    <p lang="tr"><a href="https://github.com/teslamate-org/teslamate" target="_blank" rel="noopener">TeslaMate</a>, Tesla aracınızın sürüş, şarj, batarya ve konum verilerini kaydeden <strong>ücretsiz ve açık kaynaklı</strong> bir yazılımdır. Kendi bilgisayarınızda ya da sunucunuzda çalışır; verileriniz sizde kalır. Dört parçadan oluşur ve Docker hepsini tek komutla birlikte çalıştırır:</p>
+    <p lang="en"><a href="https://github.com/teslamate-org/teslamate" target="_blank" rel="noopener">TeslaMate</a> is <strong>free, open-source</strong> software that records your Tesla's drives, charges, battery and location data. It runs on your own computer or server, so your data stays with you. It has four parts, and Docker runs them all together with one command:</p>
+    <div class="scroll"><table>
+      <tr><th lang="tr">Parça</th><th lang="en">Part</th><th lang="tr">Ne yapar</th><th lang="en">What it does</th><th>Port</th></tr>
+      <tr><td>TeslaMate</td><td><span lang="tr">Aracı izler, verileri kaydeder, web arayüzü</span><span lang="en">Watches the car, records data, web interface</span></td><td>4000</td></tr>
+      <tr><td>PostgreSQL</td><td><span lang="tr">Verilerin saklandığı veritabanı</span><span lang="en">Database where the data is stored</span></td><td>—</td></tr>
+      <tr><td>Grafana</td><td><span lang="tr">Grafikler ve raporlar; Readout'un veri sayfaları buradan beslenir</span><span lang="en">Charts and reports; Readout's data pages read from it</span></td><td>3000</td></tr>
+      <tr><td>Mosquitto (MQTT)</td><td><span lang="tr">Canlı veri akışı; Readout'un yatay canlı göstergesi</span><span lang="en">Live data stream; feeds Readout's live landscape dashboard</span></td><td>1883</td></tr>
+    </table></div>
+    <div class="note tip">
+      <p lang="tr"><strong>Gerekenler:</strong> 7/24 açık kalabilen bir cihaz, internet bağlantısı ve Tesla hesabınız. Bilgisayar kapalıyken TeslaMate veri kaydedemez.</p>
+      <p lang="en"><strong>You need:</strong> a device that can stay on 24/7, an internet connection and your Tesla account. TeslaMate can't record while the machine is off.</p>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section id="where">
+    <h2><span class="n">2</span><span lang="tr">Nereye kurulur?</span><span lang="en">Where to run it</span></h2>
+    <p lang="tr">Docker çalıştırabilen her cihaz olur. En yaygın dört seçenek:</p>
+    <p lang="en">Anything that runs Docker will do. The four most common choices:</p>
+    <div class="cards">
+      <div class="card">
+        <span class="tag rec" lang="tr">ÖNERİLEN</span><span class="tag rec" lang="en">RECOMMENDED</span>
+        <h4>NAS (Synology, QNAP…)</h4>
+        <p lang="tr">Zaten 7/24 açık ve az enerji harcar. Synology'de <strong>Container Manager</strong>, QNAP'ta <strong>Container Station</strong> ile kurulur.</p>
+        <p lang="en">Already on 24/7 and low power. Use <strong>Container Manager</strong> on Synology or <strong>Container Station</strong> on QNAP.</p>
+      </div>
+      <div class="card">
+        <span class="tag rec" lang="tr">UCUZ VE SESSİZ</span><span class="tag rec" lang="en">CHEAP &amp; QUIET</span>
+        <h4>Raspberry Pi 4 / 5</h4>
+        <p lang="tr">En az 2 GB RAM, 64 bit Raspberry Pi OS ve tercihen SD kart yerine SSD. Yılda birkaç kahve parasına elektrik harcar.</p>
+        <p lang="en">At least 2 GB RAM, 64-bit Raspberry Pi OS, and ideally an SSD instead of an SD card. Costs very little to run.</p>
+      </div>
+      <div class="card">
+        <span class="tag rec" lang="tr">EN KOLAY BAŞLANGIÇ</span><span class="tag rec" lang="en">EASIEST START</span>
+        <h4 lang="tr">Evdeki bilgisayar</h4><h4 lang="en">Home computer</h4>
+        <p lang="tr">Windows ya da macOS'ta <strong>Docker Desktop</strong>, Linux'ta Docker Engine. Bilgisayarın uykuya geçmemesi gerekir.</p>
+        <p lang="en"><strong>Docker Desktop</strong> on Windows or macOS, Docker Engine on Linux. The computer must not go to sleep.</p>
+      </div>
+      <div class="card">
+        <span class="tag adv" lang="tr">İLERİ SEVİYE</span><span class="tag adv" lang="en">ADVANCED</span>
+        <h4 lang="tr">Bulut sunucu (VPS)</h4><h4 lang="en">Cloud server (VPS)</h4>
+        <p lang="tr">Aylık birkaç dolara her yerden erişilir; ama internete açık olduğu için güvenliği sizin sorumluluğunuzdadır (bkz. bölüm 5).</p>
+        <p lang="en">A few dollars a month and reachable from anywhere, but since it's on the internet, securing it is up to you (see section 5).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section id="install">
+    <h2><span class="n">3</span><span lang="tr">Docker ile kurulum</span><span lang="en">Install with Docker</span></h2>
+
+    <h3 lang="tr">3.1 · Docker'ı kurun</h3><h3 lang="en">3.1 · Install Docker</h3>
+    <ul lang="tr">
+      <li><strong>Windows / macOS:</strong> <a href="https://www.docker.com/products/docker-desktop/" target="_blank" rel="noopener">Docker Desktop</a>'ı indirip kurun ve açın.</li>
+      <li><strong>Linux / Raspberry Pi:</strong> terminalde şu komutu çalıştırın, sonra oturumu kapatıp açın:</li>
+    </ul>
+    <ul lang="en">
+      <li><strong>Windows / macOS:</strong> download, install and open <a href="https://www.docker.com/products/docker-desktop/" target="_blank" rel="noopener">Docker Desktop</a>.</li>
+      <li><strong>Linux / Raspberry Pi:</strong> run this in a terminal, then log out and back in:</li>
+    </ul>
+<pre><code>curl -fsSL https://get.docker.com | sh
+sudo usermod -aG docker $USER</code></pre>
+    <ul lang="tr"><li><strong>NAS:</strong> paket merkezinden Container Manager / Container Station'ı kurun; aşağıdaki dosyayı orada yeni bir <em>proje</em> olarak ekleyebilirsiniz.</li></ul>
+    <ul lang="en"><li><strong>NAS:</strong> install Container Manager / Container Station from the package center; you can add the file below there as a new <em>project</em>.</li></ul>
+
+    <h3 lang="tr">3.2 · Kurulum dosyasını oluşturun</h3><h3 lang="en">3.2 · Create the setup file</h3>
+    <p lang="tr"><code>teslamate</code> adında bir klasör açın ve içine <code>docker-compose.yml</code> adlı bir dosya oluşturup aşağıdakini yapıştırın.</p>
+    <p lang="en">Create a folder named <code>teslamate</code>, add a file called <code>docker-compose.yml</code> inside it and paste the following.</p>
+<pre><code>services:
+  teslamate:
+    image: teslamate/teslamate:latest
+    restart: always
+    environment:
+      - ENCRYPTION_KEY=<span class="c">uzun-rastgele-bir-anahtar</span>   <span class="c"># long random key</span>
+      - DATABASE_USER=teslamate
+      - DATABASE_PASS=<span class="c">guclu-bir-sifre</span>            <span class="c"># strong password</span>
+      - DATABASE_NAME=teslamate
+      - DATABASE_HOST=database
+      - MQTT_HOST=mosquitto
+    ports:
+      - 4000:4000
+    volumes:
+      - ./import:/opt/app/import
+    cap_drop:
+      - all
+
+  database:
+    image: postgres:17
+    restart: always
+    environment:
+      - POSTGRES_USER=teslamate
+      - POSTGRES_PASSWORD=<span class="c">guclu-bir-sifre</span>        <span class="c"># same as DATABASE_PASS</span>
+      - POSTGRES_DB=teslamate
+    volumes:
+      - teslamate-db:/var/lib/postgresql/data
+
+  grafana:
+    image: teslamate/grafana:latest
+    restart: always
+    environment:
+      - DATABASE_USER=teslamate
+      - DATABASE_PASS=<span class="c">guclu-bir-sifre</span>            <span class="c"># same as DATABASE_PASS</span>
+      - DATABASE_NAME=teslamate
+      - DATABASE_HOST=database
+    ports:
+      - 3000:3000
+    volumes:
+      - teslamate-grafana-data:/var/lib/grafana
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: always
+    command: mosquitto -c /mosquitto-no-auth.conf
+    ports:
+      - 1883:1883            <span class="c"># Readout live dashboard (home network only)</span>
+    volumes:
+      - mosquitto-conf:/mosquitto/config
+      - mosquitto-data:/mosquitto/data
+
+volumes:
+  teslamate-db:
+  teslamate-grafana-data:
+  mosquitto-conf:
+  mosquitto-data:</code></pre>
+    <div class="note warn">
+      <p lang="tr"><strong>Değiştirin:</strong> <code>ENCRYPTION_KEY</code>'e uzun rastgele bir metin, üç yerdeki <code>guclu-bir-sifre</code>'ye de aynı güçlü şifreyi yazın. Bu dosya <a href="https://docs.teslamate.org/docs/installation/docker" target="_blank" rel="noopener">TeslaMate'in resmi Docker belgesine</a> dayanır; PostgreSQL sürümü gibi ayrıntılar zamanla değişebilir, kurmadan önce oradaki güncel hâline bakın. Kurduktan sonra PostgreSQL ana sürümünü (17 gibi) rehbere bakmadan değiştirmeyin.</p>
+      <p lang="en"><strong>Change:</strong> put a long random string in <code>ENCRYPTION_KEY</code> and the same strong password in all three <code>guclu-bir-sifre</code> spots. This file is based on <a href="https://docs.teslamate.org/docs/installation/docker" target="_blank" rel="noopener">TeslaMate's official Docker docs</a>; details such as the PostgreSQL version may change over time, so check the current version there first. After installing, don't change the PostgreSQL major version (e.g. 17) without following the upgrade guide.</p>
+    </div>
+
+    <h3 lang="tr">3.3 · Başlatın</h3><h3 lang="en">3.3 · Start it</h3>
+    <p lang="tr">Klasörün içinde bir terminal açın (Windows'ta PowerShell) ve çalıştırın:</p>
+    <p lang="en">Open a terminal in that folder (PowerShell on Windows) and run:</p>
+<pre><code>docker compose up -d</code></pre>
+    <p lang="tr">İlk seferde birkaç dakika sürebilir. Hepsinin çalıştığını <code>docker compose ps</code> ile görebilirsiniz.</p>
+    <p lang="en">The first run can take a few minutes. Check that everything is running with <code>docker compose ps</code>.</p>
+    <div class="note tip">
+      <p lang="tr"><strong>MQTT portu 1883:</strong> Readout'un yatay canlı göstergesi bu porttan beslenir. TeslaMate'in resmi dosyasında bu port kapalı (yorum satırı) gelir; yukarıdaki dosyada Readout için açık. Sunucuda güvenlik duvarı varsa 4000 ve 3000'in yanında <strong>1883</strong>'e de izin verin.</p>
+      <p lang="en"><strong>MQTT port 1883:</strong> Readout's live landscape dashboard is fed through this port. TeslaMate's official file ships with it disabled (commented out); the file above enables it for Readout. If the server has a firewall, allow <strong>1883</strong> as well as 4000 and 3000.</p>
+    </div>
+
+    <h3 lang="tr">3.4 · Sunucunun IP adresini bulun</h3><h3 lang="en">3.4 · Find the server's IP address</h3>
+    <p lang="tr">Windows'ta <code>ipconfig</code>, macOS'ta <code>ipconfig getifaddr en0</code>, Linux'ta <code>hostname -I</code>. Genelde <code>192.168.x.x</code> gibi bir adrestir. Modeminizin ayarlarından bu cihaza <strong>sabit IP (DHCP rezervasyonu)</strong> verin; yoksa adres değişince Readout sunucuyu bulamaz.</p>
+    <p lang="en">Use <code>ipconfig</code> on Windows, <code>ipconfig getifaddr en0</code> on macOS, <code>hostname -I</code> on Linux. It's usually something like <code>192.168.x.x</code>. Give this device a <strong>fixed IP (DHCP reservation)</strong> in your router, otherwise Readout loses the server when the address changes.</p>
+  </section>
+
+  <!-- 4 -->
+  <section id="tesla">
+    <h2><span class="n">4</span><span lang="tr">Tesla hesabını bağlama</span><span lang="en">Connect your Tesla account</span></h2>
+    <ol lang="tr">
+      <li>Tarayıcıda <code>http://SUNUCU-IP:4000</code> adresini açın.</li>
+      <li>TeslaMate sizden Tesla hesabınıza ait iki anahtar ister: <strong>Access token</strong> ve <strong>Refresh token</strong>. Bunları güvendiğiniz bir token uygulamasıyla oluşturun; önerilen yöntemler <a href="https://docs.teslamate.org/docs/faq" target="_blank" rel="noopener">TeslaMate SSS</a> sayfasında listelenir. Tesla şifrenizi TeslaMate'e yazmazsınız.</li>
+      <li>Giriş yaptıktan sonra aracınız listede görünür. <strong>Settings</strong>'te birimleri ve dili seçin.</li>
+      <li><code>http://SUNUCU-IP:3000</code> adresinden Grafana'ya girin. İlk kullanıcı adı ve şifre <code>admin</code> / <code>admin</code>'dir; ilk girişte yeni bir şifre belirlemeniz istenir. <strong>Bu kullanıcı adı ve şifreyi not alın</strong>, Readout'ta lazım olacak.</li>
+    </ol>
+    <ol lang="en">
+      <li>Open <code>http://SERVER-IP:4000</code> in a browser.</li>
+      <li>TeslaMate asks for two keys from your Tesla account: an <strong>Access token</strong> and a <strong>Refresh token</strong>. Create them with a token app you trust; recommended methods are listed in the <a href="https://docs.teslamate.org/docs/faq" target="_blank" rel="noopener">TeslaMate FAQ</a>. You never type your Tesla password into TeslaMate.</li>
+      <li>Once signed in, your car appears in the list. Pick units and language under <strong>Settings</strong>.</li>
+      <li>Open Grafana at <code>http://SERVER-IP:3000</code>. The first username and password are <code>admin</code> / <code>admin</code>, and you're asked to set a new password. <strong>Write this username and password down</strong> — Readout needs them.</li>
+    </ol>
+    <div class="note tip">
+      <p lang="tr">Veriler araç uyandığında, sürüşte ya da şarjda gelmeye başlar. İlk kayıtları görmek için kısa bir sürüş yapmanız yeterli.</p>
+      <p lang="en">Data starts coming in when the car wakes up, drives or charges. A short drive is enough to see the first records.</p>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section id="remote">
+    <h2><span class="n">5</span><span lang="tr">Dışarıdan erişim</span><span lang="en">Access from outside your home</span></h2>
+    <p lang="tr">Evde Wi-Fi'deyken Readout sunucuya doğrudan bağlanır. Dışarıdayken de görmek istiyorsanız iki yol var:</p>
+    <p lang="en">At home on Wi-Fi, Readout connects to the server directly. To use it away from home too, there are two ways:</p>
+    <div class="cards">
+      <div class="card">
+        <span class="tag rec" lang="tr">ÖNERİLEN</span><span class="tag rec" lang="en">RECOMMENDED</span>
+        <h4>VPN (Tailscale, WireGuard)</h4>
+        <p lang="tr">En kolay ve en güvenli yol. Sunucuya ve telefona <a href="https://tailscale.com/download" target="_blank" rel="noopener">Tailscale</a> kurup aynı hesapla giriş yapın; sunucuya <code>100.x.y.z</code> gibi bir adres verilir. Hiçbir portu internete açmanız gerekmez.</p>
+        <p lang="en">The easiest and safest way. Install <a href="https://tailscale.com/download" target="_blank" rel="noopener">Tailscale</a> on the server and the phone and sign in with the same account; the server gets an address like <code>100.x.y.z</code>. No ports need to be opened to the internet.</p>
+      </div>
+      <div class="card">
+        <span class="tag adv" lang="tr">İLERİ SEVİYE</span><span class="tag adv" lang="en">ADVANCED</span>
+        <h4 lang="tr">Alan adı + HTTPS</h4><h4 lang="en">Domain + HTTPS</h4>
+        <p lang="tr">Bir alan adı ve ters vekil sunucu (Caddy, Traefik, Nginx Proxy Manager ya da Cloudflare Tunnel) ile <code>https://teslamate.alanadiniz.com</code> gibi bir adres. Önüne mutlaka bir giriş (şifre) koyun.</p>
+        <p lang="en">A domain and a reverse proxy (Caddy, Traefik, Nginx Proxy Manager or Cloudflare Tunnel) for an address like <code>https://teslamate.yourdomain.com</code>. Always put a login (password) in front of it.</p>
+      </div>
+    </div>
+    <div class="note warn">
+      <p lang="tr"><strong>Önemli:</strong> TeslaMate'in web arayüzünde (4000) şifre yoktur ve MQTT (1883) de şifresiz çalışır. Bu portları modeminizden doğrudan internete <strong>açmayın</strong>; aracınızın konumu herkese görünür olur. Dışarıdan erişim için VPN kullanın.</p>
+      <p lang="en"><strong>Important:</strong> TeslaMate's web interface (4000) has no password and MQTT (1883) runs without one too. <strong>Do not</strong> forward these ports straight to the internet from your router — your car's location would be visible to anyone. Use a VPN for outside access.</p>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section id="readout">
+    <h2><span class="n">6</span><span lang="tr">Readout'a bağlanma</span><span lang="en">Connect Readout</span></h2>
+    <p lang="tr">Readout'ta sağ alttaki <strong>⚙</strong> düğmesiyle <strong>Kontrol Paneli</strong>'ni açın ve şunları doldurun. Hepsini doldurmak zorunda değilsiniz; uygulama kayıtlı adresleri aynı anda dener ve ulaşabildiği ilkine bağlanır.</p>
+    <p lang="en">In Readout, open the <strong>Control Panel</strong> with the <strong>⚙</strong> button at the bottom right and fill in the following. You don't have to fill in everything; the app tries all saved addresses at once and connects to the first one it can reach.</p>
+    <div class="scroll"><table>
+      <tr><th lang="tr">Alan</th><th lang="en">Field</th><th lang="tr">Ne yazılır</th><th lang="en">What to enter</th><th lang="tr">Örnek</th><th lang="en">Example</th></tr>
+      <tr>
+        <td><span lang="tr">Sunucu adresleri · Ev ağı</span><span lang="en">Server addresses · Home network</span></td>
+        <td><span lang="tr">TeslaMate adresi, port 4000</span><span lang="en">TeslaMate address, port 4000</span></td>
+        <td><code>http://192.168.1.10:4000</code></td>
+      </tr>
+      <tr>
+        <td>VPN</td>
+        <td><span lang="tr">Tailscale/WireGuard adresi, port 4000</span><span lang="en">Tailscale/WireGuard address, port 4000</span></td>
+        <td><code>http://100.64.0.10:4000</code></td>
+      </tr>
+      <tr>
+        <td><span lang="tr">İnternet</span><span lang="en">Internet</span></td>
+        <td><span lang="tr">Alan adınız (varsa)</span><span lang="en">Your domain (if any)</span></td>
+        <td><code>https://teslamate.example.com</code></td>
+      </tr>
+      <tr>
+        <td><span lang="tr">TeslaMate Verileri</span><span lang="en">TeslaMate Data</span></td>
+        <td><span lang="tr">Grafana kullanıcı adı ve şifresi (bölüm 4)</span><span lang="en">Grafana username and password (section 4)</span></td>
+        <td><code>admin</code> / •••••</td>
+      </tr>
+      <tr>
+        <td><span lang="tr">Canlı veri (MQTT)</span><span lang="en">Live data (MQTT)</span></td>
+        <td><span lang="tr">Adres alanına sunucunun IP'si (<code>http://</code> olmadan), Port alanına <strong>1883</strong></span><span lang="en">Server IP in the address field (no <code>http://</code>), <strong>1883</strong> in the Port field</span></td>
+        <td><code>192.168.1.10</code> · <code>1883</code></td>
+      </tr>
+    </table></div>
+    <div class="note tip">
+      <p lang="tr">Grafana'yı ayrıca yazmanız gerekmez: TeslaMate adresi <code>:4000</code> ile bitiyorsa Readout aynı sunucunun <code>:3000</code> portundaki Grafana'yı kendisi bulur. Ayarları başka bir telefona aktarmak için Kontrol Paneli'ndeki <strong>Yedekle ve aktar</strong> bölümünden QR kod kullanabilirsiniz.</p>
+      <p lang="en">You don't need to enter Grafana separately: if the TeslaMate address ends in <code>:4000</code>, Readout finds Grafana on port <code>:3000</code> of the same server. To copy your settings to another phone, use the QR code in <strong>Back up &amp; transfer</strong> in the Control Panel.</p>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section id="faq">
+    <h2><span class="n">7</span><span lang="tr">Sorun giderme</span><span lang="en">Troubleshooting</span></h2>
+
+    <details>
+      <summary lang="tr">Readout sunucuya bağlanamıyor</summary>
+      <summary lang="en">Readout can't connect to the server</summary>
+      <div>
+        <p lang="tr">Telefon ile sunucu aynı Wi-Fi'de mi? Telefonun tarayıcısında <code>http://SUNUCU-IP:4000</code> açılıyor mu? Açılmıyorsa sunucudaki güvenlik duvarı (Windows Defender Güvenlik Duvarı) 4000 ve 3000 portlarını engelliyor olabilir; <code>docker compose ps</code> ile kapsayıcıların çalıştığını da kontrol edin.</p>
+        <p lang="en">Are the phone and server on the same Wi-Fi? Does <code>http://SERVER-IP:4000</code> open in the phone's browser? If not, the server's firewall (e.g. Windows Defender Firewall) may be blocking ports 4000 and 3000; also check that the containers are running with <code>docker compose ps</code>.</p>
+      </div>
+    </details>
+    <details>
+      <summary lang="tr">Veri sayfaları (Şarjlar, Sürüşler…) boş</summary>
+      <summary lang="en">Data pages (Charges, Drives…) are empty</summary>
+      <div>
+        <p lang="tr">Kontrol Paneli'ndeki TeslaMate Verileri'ne Grafana kullanıcı adı ve şifresini doğru yazdığınızdan emin olun. <code>http://SUNUCU-IP:3000</code> tarayıcıda açılıyor mu? Yeni kurulumda araç henüz sürüş ya da şarj yapmadıysa sayfalar boş olabilir.</p>
+        <p lang="en">Make sure the Grafana username and password in TeslaMate Data in the Control Panel are correct. Does <code>http://SERVER-IP:3000</code> open in a browser? On a fresh install, pages stay empty until the car has driven or charged.</p>
+      </div>
+    </details>
+    <details>
+      <summary lang="tr">Yatay canlı gösterge çalışmıyor</summary>
+      <summary lang="en">The live landscape dashboard doesn't work</summary>
+      <div>
+        <p lang="tr"><code>docker-compose.yml</code>'de mosquitto altında <code>1883:1883</code> portunun açık olduğundan emin olun, değiştirdiyseniz <code>docker compose up -d</code>'yi tekrar çalıştırın. Kontrol Paneli'nde Canlı veri (MQTT) adresine yalnızca IP yazın (<code>http://</code> olmadan), port alanına <code>1883</code>. Telefonun 1883'e ulaşabildiğinden emin olun (aynı Wi-Fi ya da VPN, güvenlik duvarında izin). Ekran bölümünde yatay göstergenin açık olduğunu kontrol edin.</p>
+        <p lang="en">Make sure port <code>1883:1883</code> is enabled under mosquitto in <code>docker-compose.yml</code>, and run <code>docker compose up -d</code> again if you changed it. In the Control Panel, enter only the IP for Live data (MQTT), without <code>http://</code>, and <code>1883</code> in the port field. Make sure the phone can reach 1883 (same Wi-Fi or VPN, allowed in the firewall). Check that the landscape dashboard is turned on in the Display section.</p>
+      </div>
+    </details>
+    <details>
+      <summary lang="tr">TeslaMate'i nasıl güncellerim?</summary>
+      <summary lang="en">How do I update TeslaMate?</summary>
+      <div>
+        <p lang="tr"><code>teslamate</code> klasöründe <code>docker compose pull</code> ve ardından <code>docker compose up -d</code>. Güncellemeden önce <a href="https://docs.teslamate.org/docs/maintenance/backup_restore" target="_blank" rel="noopener">veritabanı yedeği</a> almanız önerilir.</p>
+        <p lang="en">In the <code>teslamate</code> folder run <code>docker compose pull</code> and then <code>docker compose up -d</code>. Taking a <a href="https://docs.teslamate.org/docs/maintenance/backup_restore" target="_blank" rel="noopener">database backup</a> first is recommended.</p>
+      </div>
+    </details>
+    <details>
+      <summary lang="tr">Hâlâ takıldım</summary>
+      <summary lang="en">I'm still stuck</summary>
+      <div>
+        <p lang="tr">TeslaMate'in kendisiyle ilgili sorular için <a href="https://docs.teslamate.org" target="_blank" rel="noopener">resmi belgeler</a> ve <a href="https://github.com/teslamate-org/teslamate/discussions" target="_blank" rel="noopener">TeslaMate tartışmaları</a>. Readout ile ilgili sorunlar için <a href="https://github.com/Readout-Dashboard/readout-dashboard.github.io/issues" target="_blank" rel="noopener">bize GitHub'dan yazın</a>.</p>
+        <p lang="en">For TeslaMate itself, see the <a href="https://docs.teslamate.org" target="_blank" rel="noopener">official docs</a> and <a href="https://github.com/teslamate-org/teslamate/discussions" target="_blank" rel="noopener">TeslaMate discussions</a>. For Readout issues, <a href="https://github.com/Readout-Dashboard/readout-dashboard.github.io/issues" target="_blank" rel="noopener">write to us on GitHub</a>.</p>
+      </div>
+    </details>
+  </section>
+
+  <footer>
+    <p lang="tr">Readout, Tesla, Inc. veya TeslaMate projesiyle bağlantılı değildir. Tesla, Tesla, Inc.'in ticari markasıdır. TeslaMate, topluluk tarafından geliştirilen bağımsız açık kaynak bir projedir.</p>
+    <p lang="en">Readout is not affiliated with Tesla, Inc. or the TeslaMate project. Tesla is a trademark of Tesla, Inc. TeslaMate is an independent, community-built open-source project.</p>
+    <p>© 2026 Readout</p>
+  </footer>
+</main>
+
+<script>
+  (function () {
+    var html = document.documentElement;
+    function setLang(l) {
+      if (l !== "tr" && l !== "en") return;
+      html.setAttribute("data-lang", l);
+      html.setAttribute("lang", l);
+      document.title = l === "tr" ? "TeslaMate Kurulum Rehberi · Readout" : "TeslaMate Setup Guide · Readout";
+      document.querySelectorAll("[data-set-lang]").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-set-lang") === l));
+      });
+      try { localStorage.setItem("readout-lang", l); } catch (e) {}
+    }
+    var q = new URLSearchParams(location.search).get("lang");
+    var saved = null; try { saved = localStorage.getItem("readout-lang"); } catch (e) {}
+    var nav = (navigator.language || "").toLowerCase().indexOf("tr") === 0 ? "tr" : "en";
+    setLang(q || saved || nav);
+    document.querySelectorAll("[data-set-lang]").forEach(function (b) {
+      b.addEventListener("click", function () { setLang(b.getAttribute("data-set-lang")); });
+    });
+
+    // Kod bloklarına "Kopyala" düğmesi
+    document.querySelectorAll("pre").forEach(function (pre) {
+      var btn = document.createElement("button");
+      btn.className = "copy"; btn.type = "button";
+      var label = function () { return html.getAttribute("data-lang") === "tr" ? "Kopyala" : "Copy"; };
+      btn.textContent = label();
+      btn.addEventListener("click", function () {
+        var text = pre.querySelector("code").innerText
+          .split("\n").map(function (line) { return line.replace(/\s+#.*$/, ""); }).join("\n");
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = html.getAttribute("data-lang") === "tr" ? "Kopyalandı ✓" : "Copied ✓";
+          setTimeout(function () { btn.textContent = label(); }, 1600);
+        });
+      });
+      pre.appendChild(btn);
+      document.querySelectorAll("[data-set-lang]").forEach(function (b) {
+        b.addEventListener("click", function () { btn.textContent = label(); });
+      });
+    });
+  })();
+</script>
+</body>
+</html>
